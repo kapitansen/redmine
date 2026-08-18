@@ -83,6 +83,26 @@ class My::PersonalAccessTokensControllerTest < Redmine::ControllerTest
     assert_no_match(/\Arm_pat_/, token.token_hash)
   end
 
+  # The plaintext is rendered only on the create response; it is never stored,
+  # so it must not reappear on any later visit to the list.
+  def test_created_token_plaintext_is_not_shown_on_later_visits
+    post :create, :params => {
+      :personal_access_token => {
+        :name => 'My CI token',
+        :scopes => ['view_issues'],
+        :expires_on => 30.days.from_now.to_date.to_s
+      }
+    }
+    assert_response :success
+    plaintext = css_select('#new-personal-access-token pre').text
+    assert plaintext.start_with?('rm_pat_')
+
+    get :index
+    assert_response :success
+    assert_select '#new-personal-access-token', :count => 0
+    assert_not_includes @response.body, plaintext
+  end
+
   def test_create_should_reject_token_without_scope
     assert_no_difference 'PersonalAccessToken.count' do
       post :create, :params => {

@@ -136,6 +136,19 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     assert_equal '1.1.1.1', pat.reload.last_used_ip
   end
 
+  # The real in-use path: a non-nil but stale timestamp (older than the
+  # throttle window) must be rewritten. Guards against a flipped comparison.
+  def test_touch_last_used_rewrites_when_stale_non_nil
+    pat = personal_access_tokens(:pat_jsmith_active)
+    pat.update_columns(:last_used_on => 20.minutes.ago, :last_used_ip => '1.1.1.1')
+
+    pat.touch_last_used!('2.2.2.2')
+    pat.reload
+
+    assert_equal '2.2.2.2', pat.last_used_ip
+    assert pat.last_used_on > PersonalAccessToken::LAST_USED_THROTTLE.ago
+  end
+
   # --- scopes ------------------------------------------------------------
 
   def test_scopes_accepts_array_and_ignores_blanks

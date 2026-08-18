@@ -150,6 +150,40 @@ class Redmine::ApiTest::PersonalAccessTokensTest < Redmine::ApiTest::Base
     assert_response :ok
   end
 
+  # The 'admin' scope must never *grant* admin rights to a non-admin user; the
+  # admin? gate only restricts existing admins, it does not elevate.
+  def test_admin_scope_does_not_escalate_non_admin_user
+    user = User.find(2)
+    assert_not user.admin?
+
+    _pat, token = create_pat(user, :scopes => 'view_issues admin')
+    get "/users.xml?key=#{token}"
+    assert_response :forbidden
+  end
+
+  # Scope enforcement must apply on every auth entry point, not just the param
+  # branch: prove in-scope allow + out-of-scope deny via the request header too.
+  def test_scope_is_enforced_via_request_header
+    _pat, in_scope = create_pat(User.find(2), :scopes => 'view_issues')
+    get '/issues/1.xml', :headers => {'X-Redmine-API-Key' => in_scope}
+    assert_response :ok
+
+    _pat, out_of_scope = create_pat(User.find(2), :scopes => 'view_project')
+    get '/issues/1.xml', :headers => {'X-Redmine-API-Key' => out_of_scope}
+    assert_response :forbidden
+  end
+
+  # Same, via the HTTP Basic username entry point.
+  def test_scope_is_enforced_via_http_basic
+    _pat, in_scope = create_pat(User.find(2), :scopes => 'view_issues')
+    get '/issues/1.xml', :headers => credentials(in_scope, 'X')
+    assert_response :ok
+
+    _pat, out_of_scope = create_pat(User.find(2), :scopes => 'view_project')
+    get '/issues/1.xml', :headers => credentials(out_of_scope, 'X')
+    assert_response :forbidden
+  end
+
   # --- last-used tracking ------------------------------------------------
 
   def test_successful_request_records_last_used

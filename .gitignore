@@ -47,7 +47,4 @@
 /node_modules
 yarn-error.log
 
-# Task #43881 working files (not part of the PR)
-/43881-claude-workflow/
-/CLAUDE.md
-/.DS_Store
+.DS_Store

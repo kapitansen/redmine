@@ -61,9 +61,13 @@ class PersonalAccessToken < ApplicationRecord
       (names - [:close_project, :delete_project]).map(&:to_s)
     end
 
-    # Expiration used when the user does not pick one.
+    # Expiration used when the user does not pick one. Clamped to the hard cap
+    # so a misconfiguration (default > max) never pre-fills an invalid expiry.
     def default_expiration
-      Setting.pat_default_lifetime_days.to_i.days.from_now
+      days = Setting.pat_default_lifetime_days.to_i
+      max = Setting.pat_max_lifetime_days.to_i
+      days = max if max > 0 && days > max
+      days.days.from_now
     end
 
     def generate_token_value

@@ -246,4 +246,10 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
       assert_in_delta 30.days.from_now.to_i, PersonalAccessToken.default_expiration.to_i, 5
     end
   end
+
+  def test_default_expiration_is_clamped_to_max_lifetime
+    with_settings :pat_default_lifetime_days => 120, :pat_max_lifetime_days => 90 do
+      assert_in_delta 90.days.from_now.to_i, PersonalAccessToken.default_expiration.to_i, 5
+    end
+  end
 end

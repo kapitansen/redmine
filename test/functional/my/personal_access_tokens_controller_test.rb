@@ -148,6 +148,16 @@ class My::PersonalAccessTokensControllerTest < Redmine::ControllerTest
     assert token.reload.active?
   end
 
+  def test_toggle_should_disable_expired_token
+    token = personal_access_tokens(:pat_jsmith_expired)
+    assert token.active?
+    assert token.expired?
+
+    post :toggle, :params => {:id => token.id}
+    assert_redirected_to '/my/personal_access_tokens'
+    assert_not token.reload.active?
+  end
+
   def test_should_not_revoke_another_users_token
     other = personal_access_tokens(:pat_admin_active) # user 1
     post :revoke, :params => {:id => other.id}

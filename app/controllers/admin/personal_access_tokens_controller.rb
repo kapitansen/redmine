@@ -46,7 +46,7 @@ class Admin::PersonalAccessTokensController < ApplicationController
   end
 
   def toggle
-    @token.update(:active => !@token.active?)
+    @token.update_column(:active, !@token.active?)
     redirect_to admin_personal_access_tokens_path
   end
 

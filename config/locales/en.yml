@@ -139,6 +139,10 @@ en:
         must_contain_special_chars: "must contain special characters (!, $, %, ...)"
         domain_not_allowed: "contains a domain not allowed (%{domain})"
         too_simple: "is too simple"
+        pat_expiration_in_past: "cannot be in the past"
+        pat_expiration_too_far: "cannot be more than %{count} days from now"
+        pat_scopes_empty: "cannot be empty (select at least one)"
+        pat_scopes_unknown: "includes unknown values: %{scopes}"
     attributes:
       doorkeeper/application:
         scopes: Scopes
@@ -490,6 +494,25 @@ en:
   setting_issue_done_ratio_issue_status: Use the issue status
   setting_start_of_week: Start calendars on
   setting_rest_api_enabled: Enable REST web service
+  setting_rest_api_pat_enabled: Enable personal access tokens
+  setting_pat_default_lifetime_days: Default token lifetime (days)
+  setting_pat_max_lifetime_days: Maximum token lifetime (days)
+  field_scopes: Scopes
+  field_expires_on: Expiration
+  label_last_used: Last used
+  label_personal_access_token: Personal access token
+  label_personal_access_token_plural: Personal access tokens
+  label_personal_access_token_new: New personal access token
+  label_pat_status_active: Active
+  label_pat_status_disabled: Disabled
+  label_pat_status_expired: Expired
+  label_pat_status_revoked: Revoked
+  label_pat_scope_admin: Administration
+  label_pat_scope_admin_description: Full administrative access (equivalent to an administrator)
+  label_pat_scope_other: Other
+  text_personal_access_token_created: This token is shown only once. Copy it now and store it securely.
+  button_enable: Enable
+  button_revoke: Revoke
   setting_cache_formatted_text: Cache formatted text
   setting_default_notification_option: Default notification option
   setting_commit_logtime_enabled: Enable time logging

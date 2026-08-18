@@ -1,0 +1,54 @@
+<div class="contextual">
+</div>
+
+<h2><%= l(:label_personal_access_token_plural) %></h2>
+
+<% if @tokens.any? %>
+<table class="list personal-access-tokens">
+  <thead>
+    <tr>
+      <th><%= l(:label_user) %></th>
+      <th><%= l(:field_name) %></th>
+      <th><%= l(:field_scopes) %></th>
+      <th><%= l(:field_expires_on) %></th>
+      <th><%= l(:label_last_used) %></th>
+      <th><%= l(:field_status) %></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  <% @tokens.each do |token| %>
+    <tr class="<%= cycle('odd', 'even') %>">
+      <td class="user"><%= link_to_user token.user %></td>
+      <td class="name"><%= token.name %></td>
+      <td class="scopes"><%= token.scope_list.join(', ') %></td>
+      <td class="expires_on"><%= format_date(token.expires_on) %></td>
+      <td class="last_used">
+        <%= token.last_used_on ? format_time(token.last_used_on) : '-' %>
+        <%= "(#{token.last_used_ip})" if token.last_used_ip.present? %>
+      </td>
+      <td class="status">
+        <% if token.revoked? %><%= l(:label_pat_status_revoked) %>
+        <% elsif token.expired? %><%= l(:label_pat_status_expired) %>
+        <% elsif !token.active? %><%= l(:label_pat_status_disabled) %>
+        <% else %><%= l(:label_pat_status_active) %>
+        <% end %>
+      </td>
+      <td class="buttons">
+        <% unless token.revoked? %>
+          <%= link_to l(token.active? ? :button_disable : :button_enable),
+                      toggle_admin_personal_access_token_path(token), :method => :post %>
+          <%= link_to l(:button_revoke),
+                      revoke_admin_personal_access_token_path(token), :method => :post,
+                      :data => {:confirm => l(:text_are_you_sure)} %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+
+<span class="pagination"><%= pagination_links_full @token_pages, @token_count %></span>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>

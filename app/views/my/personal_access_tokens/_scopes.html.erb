@@ -1,0 +1,26 @@
+<div class="personal-access-token-scopes">
+  <p class="label"><%= l(:field_scopes) %></p>
+
+  <fieldset class="box">
+    <legend><%= l(:label_pat_scope_admin) %></legend>
+    <label>
+      <%= check_box_tag 'personal_access_token[scopes][]', 'admin', token.scope_list.include?(:admin) %>
+      <%= l(:label_pat_scope_admin_description) %>
+    </label>
+  </fieldset>
+
+  <% Redmine::AccessControl.permissions.group_by(&:project_module).each do |mod, perms| %>
+    <fieldset class="box">
+      <legend>
+        <%= mod.present? ? l_or_humanize(mod.to_s, :prefix => 'project_module_') : l(:label_pat_scope_other) %>
+      </legend>
+      <% perms.each do |permission| %>
+        <label class="block">
+          <%= check_box_tag 'personal_access_token[scopes][]', permission.name.to_s,
+                            token.scope_list.include?(permission.name) %>
+          <%= l_or_humanize(permission.name.to_s, :prefix => 'permission_') %>
+        </label>
+      <% end %>
+    </fieldset>
+  <% end %>
+</div>

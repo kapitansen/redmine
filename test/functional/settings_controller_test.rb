@@ -80,6 +80,29 @@ class SettingsControllerTest < Redmine::ControllerTest
     assert_equal 'Test footer', Setting.emails_footer
   end
 
+  def test_edit_should_render_personal_access_token_settings
+    get :edit
+    assert_response :success
+
+    assert_select 'input[name=?]', 'settings[rest_api_pat_enabled]'
+    assert_select 'input[name=?]', 'settings[pat_default_lifetime_days]'
+    assert_select 'input[name=?]', 'settings[pat_max_lifetime_days]'
+  end
+
+  def test_post_edit_should_update_personal_access_token_settings
+    post :edit, :params => {
+      :settings => {
+        :rest_api_pat_enabled => '1',
+        :pat_default_lifetime_days => '45',
+        :pat_max_lifetime_days => '120'
+      }
+    }
+    assert_redirected_to '/settings'
+    assert Setting.rest_api_pat_enabled?
+    assert_equal 45, Setting.pat_default_lifetime_days.to_i
+    assert_equal 120, Setting.pat_max_lifetime_days.to_i
+  end
+
   def test_edit_commit_update_keywords
     with_settings :commit_update_keywords => [
       {"keywords" => "fixes, resolves", "status_id" => "3"},

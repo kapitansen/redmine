@@ -129,8 +129,8 @@ class ApplicationController < ActionController::Base
     end
     if user.nil? && Setting.rest_api_enabled? && accept_api_auth?
       if (key = api_key_from_request)
-        # Use API key
-        user = User.find_by_api_key(key)
+        # Use a personal access token when the key is one, otherwise the legacy API key
+        user = find_user_by_personal_access_token(key) || User.find_by_api_key(key)
       elsif access_token = Doorkeeper.authenticate(request)
         # Oauth
         if access_token.accessible?
@@ -149,7 +149,7 @@ class ApplicationController < ActionController::Base
             return
           end
 
-          user ||= User.find_by_api_key(username)
+          user ||= find_user_by_personal_access_token(username) || User.find_by_api_key(username)
         end
         if user && user.must_change_password?
           render_error :message => 'You must change your password', :status => 403
@@ -731,6 +731,23 @@ class ApplicationController < ActionController::Base
     elsif request.headers["X-Redmine-API-Key"].present?
       request.headers["X-Redmine-API-Key"].to_s
     end
+  end
+
+  # Returns the active user authenticated by the personal access token matching
+  # the given key, or nil. Only PAT-prefixed keys are considered, and only when
+  # the feature is enabled, so legacy API key handling is untouched otherwise.
+  # Applies the token's scope to the user and records its usage.
+  def find_user_by_personal_access_token(key)
+    return nil unless Setting.rest_api_pat_enabled?
+    return nil unless key.to_s.start_with?(PersonalAccessToken::PREFIX)
+
+    token = PersonalAccessToken.authenticate(key)
+    return nil unless token && token.user&.active?
+
+    token.touch_last_used!(request.remote_ip)
+    user = token.user
+    user.oauth_scope = token.scope_list
+    user
   end
 
   # Returns the API 'switch user' value if present

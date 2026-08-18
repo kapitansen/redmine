@@ -1,0 +1,58 @@
+# The token_hash values are SHA256 of the plaintext "rm_pat_<char*64>"; tests
+# that need to authenticate reuse the same plaintext literal.
+---
+pat_jsmith_active:
+  id: 1
+  user_id: 2
+  name: CI token
+  token_hash: <%= Digest::SHA256.hexdigest('rm_pat_' + 'a' * 64) %>
+  scopes: view_issues view_project
+  expires_on: <%= 30.days.from_now.to_fs(:db) %>
+  active: true
+  created_on: <%= 2.days.ago.to_fs(:db) %>
+  updated_on: <%= 2.days.ago.to_fs(:db) %>
+
+pat_jsmith_expired:
+  id: 2
+  user_id: 2
+  name: Expired token
+  token_hash: <%= Digest::SHA256.hexdigest('rm_pat_' + 'b' * 64) %>
+  scopes: view_issues
+  expires_on: <%= 2.days.ago.to_fs(:db) %>
+  active: true
+  created_on: <%= 40.days.ago.to_fs(:db) %>
+  updated_on: <%= 40.days.ago.to_fs(:db) %>
+
+pat_jsmith_revoked:
+  id: 3
+  user_id: 2
+  name: Revoked token
+  token_hash: <%= Digest::SHA256.hexdigest('rm_pat_' + 'c' * 64) %>
+  scopes: view_issues
+  expires_on: <%= 30.days.from_now.to_fs(:db) %>
+  active: true
+  revoked_on: <%= 1.day.ago.to_fs(:db) %>
+  created_on: <%= 5.days.ago.to_fs(:db) %>
+  updated_on: <%= 1.day.ago.to_fs(:db) %>
+
+pat_jsmith_inactive:
+  id: 4
+  user_id: 2
+  name: Disabled token
+  token_hash: <%= Digest::SHA256.hexdigest('rm_pat_' + 'd' * 64) %>
+  scopes: view_issues
+  expires_on: <%= 30.days.from_now.to_fs(:db) %>
+  active: false
+  created_on: <%= 5.days.ago.to_fs(:db) %>
+  updated_on: <%= 5.days.ago.to_fs(:db) %>
+
+pat_admin_active:
+  id: 5
+  user_id: 1
+  name: Admin token
+  token_hash: <%= Digest::SHA256.hexdigest('rm_pat_' + 'e' * 64) %>
+  scopes: view_issues admin
+  expires_on: <%= 30.days.from_now.to_fs(:db) %>
+  active: true
+  created_on: <%= 1.day.ago.to_fs(:db) %>
+  updated_on: <%= 1.day.ago.to_fs(:db) %>

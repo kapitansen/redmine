@@ -1,0 +1,68 @@
+<h2><%= l(:label_personal_access_token_plural) %></h2>
+
+<% if @plain_token %>
+  <div class="flash warning" id="new-personal-access-token">
+    <p><%= l(:text_personal_access_token_created) %></p>
+    <pre><%= @plain_token %></pre>
+  </div>
+<% end %>
+
+<% if @tokens.any? %>
+<table class="list personal-access-tokens">
+  <thead>
+    <tr>
+      <th><%= l(:field_name) %></th>
+      <th><%= l(:field_scopes) %></th>
+      <th><%= l(:field_expires_on) %></th>
+      <th><%= l(:label_last_used) %></th>
+      <th><%= l(:field_status) %></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+  <% @tokens.each do |token| %>
+    <tr class="<%= cycle('odd', 'even') %>">
+      <td class="name"><%= token.name %></td>
+      <td class="scopes"><%= token.scope_list.join(', ') %></td>
+      <td class="expires_on"><%= format_date(token.expires_on) %></td>
+      <td class="last_used"><%= token.last_used_on ? format_time(token.last_used_on) : '-' %></td>
+      <td class="status">
+        <% if token.revoked? %><%= l(:label_pat_status_revoked) %>
+        <% elsif token.expired? %><%= l(:label_pat_status_expired) %>
+        <% elsif !token.active? %><%= l(:label_pat_status_disabled) %>
+        <% else %><%= l(:label_pat_status_active) %>
+        <% end %>
+      </td>
+      <td class="buttons">
+        <% unless token.revoked? %>
+          <%= link_to l(token.active? ? :button_disable : :button_enable),
+                      toggle_personal_access_token_path(token), :method => :post %>
+          <%= link_to l(:button_revoke),
+                      revoke_personal_access_token_path(token), :method => :post,
+                      :data => {:confirm => l(:text_are_you_sure)} %>
+        <% end %>
+      </td>
+    </tr>
+  <% end %>
+  </tbody>
+</table>
+<% else %>
+  <p class="nodata"><%= l(:label_no_data) %></p>
+<% end %>
+
+<fieldset class="box">
+  <legend><%= l(:label_personal_access_token_new) %></legend>
+  <%= labelled_form_for @token, :url => personal_access_tokens_path, :html => {:method => :post} do |f| %>
+    <%= error_messages_for @token %>
+    <div class="tabular">
+      <p><%= f.text_field :name, :size => 40, :required => true %></p>
+      <p><%= f.date_field :expires_on, :required => true %></p>
+    </div>
+    <%= render :partial => 'scopes', :locals => {:token => @token} %>
+    <p><%= submit_tag l(:button_create) %></p>
+  <% end %>
+</fieldset>
+
+<% content_for :sidebar do %>
+  <%= render :partial => 'my/sidebar' %>
+<% end %>

@@ -173,6 +173,14 @@ class AdminControllerTest < Redmine::ControllerTest
     assert_response :success
   end
 
+  def test_admin_menu_should_not_link_to_personal_access_tokens_when_disabled
+    with_settings :rest_api_enabled => '1', :rest_api_pat_enabled => '0' do
+      get :index
+      assert_response :success
+      assert_select 'div#admin-menu a[href=?]', '/admin/personal_access_tokens', :count => 0
+    end
+  end
+
   def test_admin_menu_plugin_extension
     Redmine::MenuManager.map :admin_menu do |menu|
       menu.push :test_admin_menu_plugin_extension, '/foo/bar', :caption => 'Test'
